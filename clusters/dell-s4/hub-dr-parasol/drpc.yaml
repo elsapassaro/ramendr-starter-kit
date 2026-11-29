@@ -1,0 +1,32 @@
+---
+# Managed-application DRPC for the Parasol fixture. It must share the
+# openshift-gitops namespace with its Placement and must not set
+# protectedNamespaces. Apply it only after the DR stack exists and the
+# Placement carries the scheduling-disable annotation. The pvcSelector
+# matches the appname label on all three Parasol disks.
+apiVersion: ramendr.openshift.io/v1alpha1
+kind: DRPlacementControl
+metadata:
+  name: parasol-placement-drpc
+  namespace: openshift-gitops
+  labels:
+    cluster.open-cluster-management.io/backup: ramen
+  annotations:
+    drplacementcontrol.ramendr.openshift.io/resync-on-primary: "true"
+spec:
+  drPolicyRef:
+    apiVersion: ramendr.openshift.io/v1alpha1
+    kind: DRPolicy
+    name: dr-policy-15m
+  placementRef:
+    apiVersion: cluster.open-cluster-management.io/v1beta1
+    kind: Placement
+    name: parasol-placement
+    namespace: openshift-gitops
+  preferredCluster: spoke-0
+  pvcSelector:
+    matchExpressions:
+      - key: appname
+        operator: In
+        values:
+          - parasol-mgd
