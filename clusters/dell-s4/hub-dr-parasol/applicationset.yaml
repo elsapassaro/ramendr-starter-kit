@@ -1,0 +1,45 @@
+---
+# Pull-model ApplicationSet for the managed Parasol fixture. The generator
+# reads the PlacementDecision of parasol-placement from the ArgoCD namespace.
+# When Ramen moves the Placement on failover or relocate, ArgoCD deploys on
+# the target and removes the workload resources from the source.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: parasol-workload
+  namespace: openshift-gitops
+spec:
+  generators:
+    - clusterDecisionResource:
+        configMapRef: acm-placement
+        labelSelector:
+          matchLabels:
+            cluster.open-cluster-management.io/placement: parasol-placement
+        requeueAfterSeconds: 180
+  template:
+    metadata:
+      name: parasol-workload-{{name}}
+      labels:
+        app: parasol-workload
+        apps.open-cluster-management.io/pull-to-ocm-managed-cluster: "true"
+        velero.io/exclude-from-backup: "true"
+      annotations:
+        apps.open-cluster-management.io/ocm-managed-cluster: "{{name}}"
+        apps.open-cluster-management.io/ocm-managed-cluster-app-namespace: openshift-gitops
+        argocd.argoproj.io/skip-reconcile: "true"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/elsapassaro/ramendr-starter-kit.git
+        targetRevision: ocp-4.22-rhdr-dell
+        path: clusters/dell-s4/workloads-parasol
+      destination:
+        server: "{{server}}"
+        namespace: parasol-mgd
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - PruneLast=true
