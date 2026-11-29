@@ -1,0 +1,65 @@
+---
+# Per-volume disks for the managed Parasol fixture (namespace parasol-mgd).
+# The Windows root disk clones from the golden image PVC on spoke-0. A
+# discovered failover restores the PVCs and CDI adopts them, so the clone
+# source is not used on the target. Labels match the DRPC pvcSelector.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: parasol-win-rootdisk-mgd
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+    appname: parasol-mgd
+spec:
+  source:
+    pvc:
+      namespace: windows-golden-images
+      name: windows-server-2022-standard
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 45Gi
+    storageClassName: powerstore-sc
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: parasol-win-sqldata-mgd
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+    appname: parasol-mgd
+spec:
+  source:
+    blank: {}
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 100Gi
+    storageClassName: powerstore-sc
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: parasol-rhel-rootdisk-mgd
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+    appname: parasol-mgd
+spec:
+  sourceRef:
+    kind: DataSource
+    name: rhel9
+    namespace: openshift-virtualization-os-images
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 40Gi
+    storageClassName: powerstore-sc
