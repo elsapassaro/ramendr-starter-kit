@@ -1,0 +1,71 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: windows2k22-mssql-001
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+spec:
+  type: NodePort
+  selector:
+    kubevirt.io/domain: windows2k22-mssql-001
+  ports:
+    - name: ssh
+      port: 22
+      targetPort: 22
+    - name: winrm-http
+      port: 5985
+      targetPort: 5985
+    - name: mssql
+      port: 1433
+      targetPort: 1433
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: windows2k22-mssql-001-rdp
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+spec:
+  type: NodePort
+  selector:
+    kubevirt.io/domain: windows2k22-mssql-001
+  ports:
+    - name: rdp
+      port: 3389
+      targetPort: 3389
+      nodePort: 30392
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rhel9-parasol-001
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+spec:
+  type: NodePort
+  selector:
+    kubevirt.io/domain: rhel9-parasol-001
+  ports:
+    - name: ssh
+      port: 22
+      targetPort: 22
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parasol-app
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+spec:
+  type: NodePort
+  selector:
+    kubevirt.io/domain: rhel9-parasol-001
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
