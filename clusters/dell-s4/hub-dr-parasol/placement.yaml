@@ -1,0 +1,27 @@
+---
+# DR Placement for the managed Parasol fixture. It intentionally has no
+# scheduling-disable annotation so ACM schedules it and the ApplicationSet
+# generator gets a PlacementDecision. Console enrollment adds the annotation
+# when the DRPC is created, and the DRPC manifest below must only be applied
+# with that annotation present.
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: parasol-placement
+  namespace: openshift-gitops
+spec:
+  clusterSets:
+    - default
+  predicates:
+    - requiredClusterSelector:
+        labelSelector:
+          matchExpressions:
+            - key: name
+              operator: In
+              values:
+                - spoke-0
+  tolerations:
+    - key: cluster.open-cluster-management.io/unreachable
+      operator: Exists
+    - key: cluster.open-cluster-management.io/unavailable
+      operator: Exists
