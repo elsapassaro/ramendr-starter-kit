@@ -1,0 +1,126 @@
+---
+# Managed Parasol Windows VM: SQL Server 2022 Developer with the database on
+# the separate sqldata disk. The golden image has virtio, OpenSSH and WinRM
+# baked in and needs the EFI boot without Secure Boot.
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: windows2k22-mssql-001
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+    appname: parasol-mgd
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: windows2k22-mssql-001
+        app: parasol-mgd
+    spec:
+      domain:
+        cpu:
+          cores: 4
+          sockets: 1
+          threads: 1
+        memory:
+          guest: 8Gi
+        machine:
+          type: q35
+        firmware:
+          bootloader:
+            efi:
+              secureBoot: false
+        clock:
+          utc: {}
+          timer:
+            hpet:
+              present: false
+            pit:
+              tickPolicy: delay
+            rtc:
+              tickPolicy: catchup
+            hyperv: {}
+        features:
+          acpi: {}
+          apic: {}
+          hyperv:
+            relaxed: {}
+            vapic: {}
+            spinlocks:
+              spinlocks: 8191
+            vpindex: {}
+            runtime: {}
+            synic: {}
+            synictimer:
+              direct: {}
+            frequencies: {}
+            reenlightenment: {}
+            reset: {}
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: sqldata
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          persistentVolumeClaim:
+            claimName: parasol-win-rootdisk-mgd
+        - name: sqldata
+          persistentVolumeClaim:
+            claimName: parasol-win-sqldata-mgd
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: rhel9-parasol-001
+  namespace: parasol-mgd
+  labels:
+    app: parasol-mgd
+    appname: parasol-mgd
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: rhel9-parasol-001
+        app: parasol-mgd
+    spec:
+      domain:
+        cpu:
+          cores: 2
+        memory:
+          guest: 4Gi
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinit
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+        machine:
+          type: pc-q35-rhel9.4.0
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          persistentVolumeClaim:
+            claimName: parasol-rhel-rootdisk-mgd
+        - name: cloudinit
+          cloudInitNoCloud:
+            secretRef:
+              name: cloudinit-parasol-mgd
