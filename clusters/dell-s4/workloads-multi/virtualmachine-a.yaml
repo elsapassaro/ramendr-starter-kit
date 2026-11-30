@@ -1,0 +1,52 @@
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: hammerdb-multi-a
+  namespace: gitops-vms-multi
+  labels:
+    app: hammerdb-multi
+    drprotection: "true"
+spec:
+  runStrategy: Always
+  template:
+    metadata:
+      labels:
+        kubevirt.io/domain: hammerdb-multi-a
+        app: hammerdb-multi
+    spec:
+      domain:
+        cpu:
+          cores: 2
+        memory:
+          guest: 4Gi
+        machine:
+          type: pc-q35-rhel9.4.0
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: datadisk
+              disk:
+                bus: virtio
+            - name: cloudinit
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - name: rootdisk
+          persistentVolumeClaim:
+            claimName: hammerdb-multi-a-rootdisk-mgd-grp
+        - name: datadisk
+          persistentVolumeClaim:
+            claimName: hammerdb-multi-a-datadisk-mgd-grp
+        - name: cloudinit
+          cloudInitNoCloud:
+            secretRef:
+              name: cloudinit-multi

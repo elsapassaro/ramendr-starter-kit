@@ -1,0 +1,25 @@
+---
+# Placement for the managed two-VM group fixture (VIRTDR-484/485). It is
+# created without the scheduling-disable annotation so ACM schedules it and
+# writes a PlacementDecision; the ApplicationSet generator needs that decision.
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: dell-vm-multi-placement
+  namespace: openshift-gitops
+spec:
+  clusterSets:
+    - default
+  predicates:
+    - requiredClusterSelector:
+        labelSelector:
+          matchExpressions:
+            - key: name
+              operator: In
+              values:
+                - spoke-0
+  tolerations:
+    - key: cluster.open-cluster-management.io/unreachable
+      operator: Exists
+    - key: cluster.open-cluster-management.io/unavailable
+      operator: Exists

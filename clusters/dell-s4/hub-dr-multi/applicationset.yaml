@@ -1,0 +1,41 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: dell-vm-multi-workload
+  namespace: openshift-gitops
+spec:
+  generators:
+    - clusterDecisionResource:
+        configMapRef: acm-placement
+        labelSelector:
+          matchLabels:
+            cluster.open-cluster-management.io/placement: dell-vm-multi-placement
+        requeueAfterSeconds: 180
+  template:
+    metadata:
+      name: dell-vm-multi-workload-{{name}}
+      labels:
+        app: dell-vm-multi-workload
+        apps.open-cluster-management.io/pull-to-ocm-managed-cluster: "true"
+        velero.io/exclude-from-backup: "true"
+      annotations:
+        apps.open-cluster-management.io/ocm-managed-cluster: "{{name}}"
+        apps.open-cluster-management.io/ocm-managed-cluster-app-namespace: openshift-gitops
+        argocd.argoproj.io/skip-reconcile: "true"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/elsapassaro/ramendr-starter-kit.git
+        targetRevision: ocp-4.22-rhdr-dell
+        path: clusters/dell-s4/workloads-multi
+      destination:
+        server: "{{server}}"
+        namespace: gitops-vms-multi
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - PruneLast=true
