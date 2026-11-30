@@ -11,7 +11,7 @@ ramen:
     packageName: odr-cluster-operator
     channelName: stable-4.22
     namespaceName: openshift-dr-system
-    clusterServiceVersionName: odr-cluster-operator.v4.22.8-rhodf
+    clusterServiceVersionName: odr-cluster-operator.v4.22.999-rhodf
 
 # DRPolicy RPO: override the chart's 2m defaults with 5m for both VM and non-VM
 # policies. Defining regionalDR here replaces the chart's list, so keep the cluster
