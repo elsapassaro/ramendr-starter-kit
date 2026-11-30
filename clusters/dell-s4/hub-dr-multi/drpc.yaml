@@ -4,20 +4,23 @@
 # protectedNamespaces, which Ramen allows only for discovered applications.
 # The name follows the console convention <placement>-drpc, so a console
 # enrollment and this manifest produce one object, not two. Apply it only when
-# no DRPC references the Placement yet.
+# no other DRPC references the Placement yet.
 #
 # Before applying, add the scheduling-disable annotation to the Placement so
 # Ramen is the scheduler:
 #   oc annotate placement dell-vm-multi-placement -n openshift-gitops \
 #     cluster.open-cluster-management.io/experimental-scheduling-disable=true
 # placement.yaml keeps the Placement without the annotation so ACM schedules
-# the workload and writes dell-vm-multi-placement-decision-1.
+# the workload and writes dell-vm-multi-placement-decision-1. The Placement is
+# applied manually, not synced by an Argo Application, so the annotation
+# persists once added.
 #
-# The selector matches the four group-backed PVCs, which carry
-# drprotection=true. pvcSelector is immutable on the DRPC CRD, so it uses the
+# The selector matches the four group-backed PVCs, which are the only PVCs
+# carrying drprotection=true. pvcSelector is immutable on the DRPC CRD, so it uses the
 # matchExpressions form the console produces. Do not add the
 # resync-on-primary annotation here: the resync trigger for this build is the
-# label on the VolumeGroupReplicationClass.
+# label on the VolumeGroupReplicationClass. To unprotect, delete this DRPC
+# first, then remove the annotation; do not remove it while a DRPC exists.
 apiVersion: ramendr.openshift.io/v1alpha1
 kind: DRPlacementControl
 metadata:
