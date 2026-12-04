@@ -21,7 +21,7 @@ clusterGroup:
   indexImages:
     odf:
       name: odf-catalog
-      image: quay.io/rhceph-dev/ocs-registry:4.22.999-6.konflux
+      image: quay.io/rhceph-dev/ocs-registry:4.22.999-7.konflux
   subscriptions:
     acm:
       name: advanced-cluster-management
@@ -82,7 +82,7 @@ clusterGroup:
   # about and sets, so this is also possible, for example:
   #   - '/overrides/values-{{ $.Values.global.hubClusterDomain }}.yaml'
   #   - '/overrides/values-{{ $.Values.global.localClusterDomain }}.yaml'
-  # Image mirrors shipped in ocs-registry:4.22.999-6.konflux (/idms.yaml).
+  # Image mirrors shipped in ocs-registry:4.22.999-7.konflux (/idms.yaml).
   extraObjects:
     odf-catalog-mirrors:
       apiVersion: config.openshift.io/v1
