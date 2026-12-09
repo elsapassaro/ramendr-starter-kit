@@ -27,11 +27,11 @@ Spoke BOMs nest under the install variant as
 `variants/<variant>/values-<managedClusterGroup.name>.yaml`.
 
 The `odf` variant creates `odf-catalog` in `openshift-marketplace` on the hub
-and spokes using `quay.io/rhceph-dev/ocs-registry:4.22.13-1.konflux`, together
+and spokes using `quay.io/rhceph-dev/ocs-registry:4.22.13-2.konflux`, together
 with the image mirrors shipped in that catalog. ODF and the hub's
 `odf-multicluster-orchestrator` use its `stable-4.22` channel. Ramen comes
 from the same ODF catalog, with the spoke operator configured as
-`odr-cluster-operator.v4.22.13-1.stable` in `overrides/values-odf-regional-dr.yaml`.
+`odr-cluster-operator.v4.22.13-rhodf` in `overrides/values-odf-regional-dr.yaml`.
 
 | Variant | Select | Purpose |
 |---------|--------|---------|
