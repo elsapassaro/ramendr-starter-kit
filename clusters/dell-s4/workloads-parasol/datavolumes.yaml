@@ -22,7 +22,7 @@ spec:
     resources:
       requests:
         storage: 45Gi
-    storageClassName: powerstore-sc
+    storageClassName: powerstore-sc-group
 ---
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
@@ -41,7 +41,7 @@ spec:
     resources:
       requests:
         storage: 100Gi
-    storageClassName: powerstore-sc
+    storageClassName: powerstore-sc-group
 ---
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
@@ -62,4 +62,4 @@ spec:
     resources:
       requests:
         storage: 40Gi
-    storageClassName: powerstore-sc
+    storageClassName: powerstore-sc-group
