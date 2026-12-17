@@ -18,6 +18,11 @@ metadata:
   labels:
     cluster.open-cluster-management.io/backup: ramen
   annotations:
+    # Without this annotation Ramen defaults the application namespace to the
+    # DRPC namespace (openshift-gitops), creates the VRG there, and the
+    # pvcSelector matches no workload PVC. It must name the namespace that
+    # holds the ApplicationSet workload.
+    drplacementcontrol.ramendr.openshift.io/app-namespace: "gitops-vms"
     drplacementcontrol.ramendr.openshift.io/resync-on-primary: "true"
 spec:
   drPolicyRef:

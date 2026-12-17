@@ -4,6 +4,12 @@
 # source VRG can become Secondary and the DRPC completes. On the target, Ramen
 # restores the PVCs and CDI adopts them (DataVolumeClaimAdoption), so the clone
 # source is not used there.
+#
+# The consistency-group label is what makes these two disks one replication
+# group. Its value must equal the groupreplicationid label of the
+# VolumeGroupReplicationClass the workload uses (powerstore-vgrc-15m). CDI
+# propagates DataVolume metadata labels to the PVC it creates, so the label
+# must be here rather than only on the claims.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
@@ -12,6 +18,7 @@ metadata:
   labels:
     app: hammerdb
     appname: hammerdb-rhel9-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   sourceRef:
     kind: DataSource
@@ -33,6 +40,7 @@ metadata:
   labels:
     app: hammerdb
     appname: hammerdb-rhel9-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     blank: {}
