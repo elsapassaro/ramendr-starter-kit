@@ -1,8 +1,10 @@
 ---
-# Per-volume disks for the managed Parasol fixture (namespace parasol-mgd).
-# The Windows root disk clones from the golden image PVC on spoke-0. A
-# discovered failover restores the PVCs and CDI adopts them, so the clone
-# source is not used on the target. Labels match the DRPC pvcSelector.
+# Group disks for the managed Parasol fixture (namespace parasol-mgd),
+# replicated as one volume group. The Windows root disk clones from the
+# golden image PVC on spoke-0. After a failover, Ramen restores the PVCs
+# and CDI adopts them on the target, so the clone source is not used
+# there. Labels match the DRPC pvcSelector and carry the group
+# consistency-group id.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
@@ -11,6 +13,7 @@ metadata:
   labels:
     app: parasol-mgd
     appname: parasol-mgd
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     pvc:
@@ -32,6 +35,7 @@ metadata:
   labels:
     app: parasol-mgd
     appname: parasol-mgd
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     blank: {}
@@ -51,6 +55,7 @@ metadata:
   labels:
     app: parasol-mgd
     appname: parasol-mgd
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   sourceRef:
     kind: DataSource

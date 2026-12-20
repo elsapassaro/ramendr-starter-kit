@@ -13,6 +13,7 @@ metadata:
   labels:
     app: hammerdb-win
     appname: hammerdb-win-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     pvc:
@@ -34,6 +35,7 @@ metadata:
   labels:
     app: hammerdb-win
     appname: hammerdb-win-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     blank: {}
