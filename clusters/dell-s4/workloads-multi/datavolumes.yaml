@@ -1,3 +1,9 @@
+# Group-replication disks for the managed multi-VM fixture (VIRTDR-484/485).
+# The consistency-group label is what makes these disks one replication
+# group. Its value must equal the groupreplicationid label of the
+# VolumeGroupReplicationClass the workload uses (powerstore-vgrc-15m). CDI
+# propagates DataVolume metadata labels to the PVC it creates, so the label
+# must be here rather than only on the claims.
 ---
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
@@ -7,6 +13,7 @@ metadata:
   labels:
     app: hammerdb-multi
     drprotection: "true"
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   sourceRef:
     kind: DataSource
@@ -27,6 +34,7 @@ metadata:
   labels:
     app: hammerdb-multi
     drprotection: "true"
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     blank: {}
@@ -45,6 +53,7 @@ metadata:
   labels:
     app: hammerdb-multi
     drprotection: "true"
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   sourceRef:
     kind: DataSource
@@ -65,6 +74,7 @@ metadata:
   labels:
     app: hammerdb-multi
     drprotection: "true"
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
     blank: {}
