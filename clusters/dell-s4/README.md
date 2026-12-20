@@ -1,9 +1,12 @@
-# Dell PowerStore GitOps-managed VM failover (VIRTDR-292, VIRTDR-294)
+# Dell PowerStore GitOps-managed VM failover (VIRTDR-292, VIRTDR-294, VIRTDR-484, VIRTDR-485)
 
 GitOps-managed VM workloads for DR failover testing on Dell PowerStore VSAs:
-a RHEL 9 + PostgreSQL VM (VIRTDR-292) and a Windows Server 2022 + SQL Server
-2022 Express VM (VIRTDR-294), each with its own ApplicationSet, DR Placement
-and DRPC.
+a RHEL 9 + PostgreSQL VM (VIRTDR-292), a Windows Server 2022 + SQL Server
+2022 Express VM (VIRTDR-294), a two-VM multi-application group (VIRTDR-484,
+VIRTDR-485) and a managed Windows + RHEL pair (Parasol, namespace
+`parasol-mgd`), each with its own ApplicationSet, DR Placement and DRPC. All
+workload disks live on the group StorageClass and are protected as volume
+groups.
 
 ## Structure
 
@@ -27,6 +30,22 @@ clusters/dell-s4/
     placement.yaml       DR Placement dell-win-placement
     applicationset.yaml  Pull-model ApplicationSet dell-win-workload (namespace gitops-vms-win)
     drpc.yaml            Managed-application DRPC dell-win-drpc with dr-policy-15m
+  workloads-multi/     Two-VM group fixture for VIRTDR-484/485 (namespace gitops-vms-multi)
+    datavolumes.yaml   four group-replicated disks (rootdisk cloned from the RHEL 9 DataSource, datadisk blank)
+    virtualmachine-a.yaml  hammerdb-multi-a VM
+    virtualmachine-b.yaml  hammerdb-multi-b VM
+  hub-dr-multi/        Hub-side DR resources for the multi-VM fixture
+    placement.yaml       DR Placement dell-vm-multi-placement
+    applicationset.yaml  Pull-model ApplicationSet dell-vm-multi-workload (namespace gitops-vms-multi)
+    drpc.yaml            Managed-application DRPC dell-vm-multi-placement-drpc with dr-policy-15m
+  workloads-parasol/   Managed Windows + RHEL pair (namespace parasol-mgd)
+    datavolumes.yaml   parasol-rhel rootdisk, parasol-win rootdisk and parasol-win sqldata disks
+    virtualmachine.yaml  windows2k22-mssql-001 VM
+    service.yaml       SSH service
+  hub-dr-parasol/      Hub-side DR resources for the Parasol fixture
+    placement.yaml       DR Placement parasol-placement
+    applicationset.yaml  Pull-model ApplicationSet parasol-workload (namespace parasol-mgd)
+    drpc.yaml            Managed-application DRPC parasol-placement-drpc with dr-policy-15m
   spoke-rbac/          Applied to both managed clusters
     clusterrolebinding.yaml  cluster-admin for the spoke ArgoCD application controller
 ```
@@ -35,11 +54,43 @@ All hub objects live in `openshift-gitops`. The ApplicationSet generator only
 reads PlacementDecisions from the ArgoCD namespace, and Ramen requires the
 DRPC and its Placement to share a namespace.
 
-The workload path intentionally has no Namespace manifest. ArgoCD creates
-`gitops-vms` through `CreateNamespace=true` and never deletes it. If the
-namespace were an ArgoCD-managed resource, failover would prune it on the
+The workload path intentionally has no Namespace manifest. ArgoCD creates the
+workload namespace through `CreateNamespace=true` (e.g. `gitops-vms`,
+`gitops-vms-multi`, `gitops-vms-win`, `parasol-mgd`) and never deletes it. If
+the namespace were an ArgoCD-managed resource, failover would prune it on the
 source cluster, deleting the VRG before it reaches Secondary and leaving the
 DRPC stuck in `Cleaning Up`.
+
+## Volume-group fixtures (all managed fixtures)
+
+- Every protected DataVolume must carry
+  `ramendr.openshift.io/consistency-group: <groupreplicationid>` matching the
+  `VolumeGroupReplicationClass` in use. CDI copies DataVolume labels onto the
+  PVC it creates. Ramen only forms a `VolumeGroupReplication` when the PVCs
+  carry the label. Without it the disks replicate as separate per-PVC
+  `VolumeReplication` objects and the group StorageClass cannot deliver a
+  group.
+- The current value is `4251c970ec7af885d6ec79c1d2c40661`, the
+  `groupreplicationid` of `powerstore-vgrc-15m` on both spokes. Read it from
+  each spoke rather than copying it:
+
+  `oc get volumegroupreplicationclass powerstore-vgrc-15m -o jsonpath='{.metadata.labels.ramendr\.openshift\.io/groupreplicationid}'`
+
+- Hand-labeling a live PVC works for that claim only. A claim recreated from
+  an unlabeled DataVolume loses the label and silently falls back to
+  per-PVC replication.
+- For PVCs not created by CDI, put the label on the PVC manifest itself.
+- After protection is established, verify on the cluster holding the PVCs
+  that a `VolumeGroupReplication` exists in the workload namespace and no
+  per-PVC `VolumeReplication` exists for those disks.
+- The managed DRPC does not need `app-namespace` in Git: the Ramen hub
+  operator derives it from the destination namespace of the ApplicationSet
+  whose clusterDecisionResource generator references the Placement and writes
+  it on the DRPC. An explicit annotation is kept rather than re-derived, so
+  if you set one it must equal the ApplicationSet destination namespace.
+- When adding or correcting any shared fixture requirement, apply the change
+  to every managed fixture in this directory in the same change, not only
+  the fixture under discussion.
 
 ## Usage
 
@@ -48,6 +99,8 @@ DRPC stuck in `Cleaning Up`.
    spokes (the Secret is not stored in this public repo)
 3. Apply the GitOps registration to the hub: `oc apply -f clusters/dell-s4/hub-gitops/`
 4. Apply the DR resources to the hub: `oc apply -f clusters/dell-s4/hub-dr/`
+   (the multi fixture: `hub-dr-multi/`, the Parasol fixture: `hub-dr-parasol/`,
+   the Windows fixture: `hub-dr-win/`)
 5. ArgoCD deploys the VM workload to the spoke selected by the Placement (spoke-0)
 6. Run `bootstrap-hammerdb.sh` from RedHatQE/ramendr-storage-ui-tests to install
    PostgreSQL + HammerDB inside the VM
@@ -65,4 +118,7 @@ DRPC stuck in `Cleaning Up`.
 - OpenShift GitOps installed on the hub and both spokes
 - DRPolicy `dr-policy-15m` created
 - Dell CSI driver with csi-addons VolumeReplication on both spokes
-- StorageClass `powerstore-sc` on both spokes
+- StorageClass `powerstore-sc` on both spokes (golden image source)
+- StorageClass `powerstore-sc-group` and the `powerstore-vgrc-15m` and
+  `powerstore-vrc-group-15m` replication classes on both spokes, with
+  identical `groupreplicationid` and `replicationid` labels
