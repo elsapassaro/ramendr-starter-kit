@@ -1,9 +1,8 @@
 # Group-replication disks for the managed workload. The -live disks carry the
 # live array identity (PS3415793029da) restored from VolumeSnapshots taken
 # before the stale-identity array redeploy was cleaned up. CDI propagates
-# DataVolume labels to the PVC it creates, and the plain rootdisk PVC is
-# referenced directly by the VM manifest, so the consistency-group label is
-# repeated here.
+# DataVolume metadata labels to the PVC it creates, so the consistency-group
+# label is repeated here.
 ---
 # Migrated disks (stale array identity -> live identity). Plain PVCs
 # restored from VolumeSnapshots taken from the previous generation; the
@@ -33,6 +32,35 @@ spec:
     requests:
       storage: 35Gi
   storageClassName: powerstore-sc-group
+---
+# The plain rootdisk PVC above carries a dataSourceRef to a VolumeSnapshot
+# that no longer exists, so the managed failover restore cannot rebind it on
+# the target site. This DataVolume clones the live rootdisk claim in place,
+# keeping the selector and consistency-group labels the DRPC matches, and is
+# the disk the failover restore recreates and adopts on the target. The VM
+# references it by claim name, like its data disk.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: hammerdb-rhel9-rootdisk-mgd-grp-v2
+  namespace: gitops-vms
+  labels:
+    app: hammerdb
+    appname: hammerdb-rhel9-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
+spec:
+  source:
+    pvc:
+      namespace: gitops-vms
+      name: hammerdb-rhel9-rootdisk-mgd-grp-live
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    volumeMode: Block
+    resources:
+      requests:
+        storage: 35Gi
+    storageClassName: powerstore-sc-group
 ---
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume

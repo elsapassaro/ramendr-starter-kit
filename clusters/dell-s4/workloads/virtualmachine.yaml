@@ -42,7 +42,7 @@ spec:
       volumes:
         - name: rootdisk
           persistentVolumeClaim:
-            claimName: hammerdb-rhel9-rootdisk-mgd-grp-live
+            claimName: hammerdb-rhel9-rootdisk-mgd-grp-v2
         - name: datadisk
           persistentVolumeClaim:
             claimName: hammerdb-rhel9-datadisk-mgd-grp-live
