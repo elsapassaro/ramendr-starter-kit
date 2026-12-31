@@ -4,41 +4,11 @@
 # DataVolume metadata labels to the PVC it creates, so the consistency-group
 # label is repeated here.
 ---
-# Migrated disks (stale array identity -> live identity). Plain PVCs
-# restored from VolumeSnapshots taken from the previous generation; the
-# claim names differ from the originals so both generations could coexist.
-# The plain rootdisk PVC replaces a DataVolume whose host clone blocked on
-# CDI never creating its serving pod; the snapshot restore path proved out
-# for the other migrated disks. Each claim carries the selector and
-# consistency-group labels the DRPC matches, same as the originals.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: hammerdb-rhel9-rootdisk-mgd-grp-live
-  namespace: gitops-vms
-  labels:
-    app: hammerdb
-    appname: hammerdb-rhel9-mgd-grp
-    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
-spec:
-  dataSourceRef:
-    apiGroup: snapshot.storage.k8s.io
-    kind: VolumeSnapshot
-    name: rootdisk-mgd-grp-copy
-  accessModes:
-    - ReadWriteOnce
-  volumeMode: Block
-  resources:
-    requests:
-      storage: 35Gi
-  storageClassName: powerstore-sc-group
----
-# The plain rootdisk PVC above carries a dataSourceRef to a VolumeSnapshot
-# that no longer exists, so the managed failover restore cannot rebind it on
-# the target site. This DataVolume clones the live rootdisk claim in place,
-# keeping the selector and consistency-group labels the DRPC matches, and is
-# the disk the failover restore recreates and adopts on the target. The VM
-# references it by claim name, like its data disk.
+# Root disk: cloned in place from the previous generation's plain PVC after
+# that claim proved unusable for the managed failover restore (its
+# VolumeSnapshot data source no longer existed). This DataVolume carries the
+# selector and consistency-group labels the DRPC matches and is the manifest
+# the VM and the failover restore use; the plain PVC manifest is gone.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
