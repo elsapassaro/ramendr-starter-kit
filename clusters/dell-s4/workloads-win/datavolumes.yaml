@@ -1,51 +1,8 @@
----
-# Group-replication disks for the managed Windows workload. Defining them in
-# the application lets Argo CD prune them on the source during a failover, so
-# the source VRG can become Secondary and the DRPC completes. On the target,
-# Ramen restores the PVCs and CDI adopts them (DataVolumeClaimAdoption), so the
-# golden-image clone source is not used there. The golden PVC exists only on
-# spoke-0.
-apiVersion: cdi.kubevirt.io/v1beta1
-kind: DataVolume
-metadata:
-  name: hammerdb-win-rootdisk-mgd-grp
-  namespace: gitops-vms-win
-  labels:
-    app: hammerdb-win
-    appname: hammerdb-win-mgd-grp
-    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
-spec:
-  source:
-    pvc:
-      namespace: windows-golden-images
-      name: windows-server-2022-standard
-  storage:
-    accessModes:
-      - ReadWriteOnce
-    resources:
-      requests:
-        storage: 45Gi
-    storageClassName: powerstore-sc-group
----
-apiVersion: cdi.kubevirt.io/v1beta1
-kind: DataVolume
-metadata:
-  name: hammerdb-win-datadisk-mgd-grp
-  namespace: gitops-vms-win
-  labels:
-    app: hammerdb-win
-    appname: hammerdb-win-mgd-grp
-    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
-spec:
-  source:
-    blank: {}
-  storage:
-    accessModes:
-      - ReadWriteOnce
-    resources:
-      requests:
-        storage: 10Gi
-    storageClassName: powerstore-sc-group
+# Group-replication disks for the managed Windows workload. The -live disks
+# carry the live array identity (PSec9a1fa383be is the peer; local array here
+# is VSA-A PS3415793029da) and were cloned from the previous generation of the
+# disks. CDI propagates DataVolume labels to the PVC it creates, so the
+# consistency-group label is repeated here.
 ---
 # Temporary migration clones (stale array identity -> live identity).
 # Cloned from the previous generation of the disks after the arrays were
