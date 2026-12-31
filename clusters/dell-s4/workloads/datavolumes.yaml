@@ -51,3 +51,52 @@ spec:
       requests:
         storage: 20Gi
     storageClassName: powerstore-sc-group
+---
+# Temporary migration clones (stale array identity -> live identity).
+# Cloned from the previous generation of the disks after the arrays were
+# redeployed; carries the live array storageId. Same labels and quota as
+# the originals. Remove the old hammerdb-rhel9-*-mgd-grp DVs once the VM
+# runs on these.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: hammerdb-rhel9-rootdisk-mgd-grp-live
+  namespace: gitops-vms
+  labels:
+    app: hammerdb
+    appname: hammerdb-rhel9-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
+spec:
+  source:
+    pvc:
+      namespace: gitops-vms
+      name: hammerdb-rhel9-rootdisk-mgd-grp
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 35Gi
+    storageClassName: powerstore-sc-group
+---
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: DataVolume
+metadata:
+  name: hammerdb-rhel9-datadisk-mgd-grp-live
+  namespace: gitops-vms
+  labels:
+    app: hammerdb
+    appname: hammerdb-rhel9-mgd-grp
+    ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
+spec:
+  source:
+    pvc:
+      namespace: gitops-vms
+      name: hammerdb-rhel9-datadisk-mgd-grp
+  storage:
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 20Gi
+    storageClassName: powerstore-sc-group
