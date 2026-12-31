@@ -12,7 +12,7 @@ metadata:
   labels:
     app: hammerdb-win
 spec:
-  runStrategy: Halted
+  runStrategy: Always
   template:
     metadata:
       labels:
@@ -75,7 +75,7 @@ spec:
       volumes:
         - name: rootdisk
           persistentVolumeClaim:
-            claimName: hammerdb-win-rootdisk-mgd-grp
+            claimName: hammerdb-win-rootdisk-mgd-grp-live
         - name: datadisk
           persistentVolumeClaim:
-            claimName: hammerdb-win-datadisk-mgd-grp
+            claimName: hammerdb-win-datadisk-mgd-grp-live

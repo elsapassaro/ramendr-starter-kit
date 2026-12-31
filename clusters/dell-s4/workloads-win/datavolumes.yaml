@@ -47,13 +47,13 @@ spec:
         storage: 10Gi
     storageClassName: powerstore-sc-group
 ---
-# Temporary migration clones (stale array identity -> live identity).
-# Cloned from the previous generation of the disks after the arrays were
-# redeployed; carries the live array storageId. Same labels and quota as
-# the originals. Remove the old hammerdb-win-*-mgd-grp DVs once the VM
-# runs on these.
-apiVersion: cdi.kubevirt.io/v1beta1
-kind: DataVolume
+# Migrated disks (stale array identity -> live identity). Plain PVCs
+# restored from VolumeSnapshots taken from the previous generation; the
+# claim names differ from the originals so both generations could coexist.
+# Each claim carries the selector and consistency-group labels the DRPC
+# matches, same as the originals.
+apiVersion: v1
+kind: PersistentVolumeClaim
 metadata:
   name: hammerdb-win-rootdisk-mgd-grp-live
   namespace: gitops-vms-win
@@ -62,20 +62,20 @@ metadata:
     appname: hammerdb-win-mgd-grp
     ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
-  source:
-    pvc:
-      namespace: gitops-vms-win
-      name: hammerdb-win-rootdisk-mgd-grp
-  storage:
-    accessModes:
-      - ReadWriteOnce
-    resources:
-      requests:
-        storage: 45Gi
-    storageClassName: powerstore-sc-group
+  dataSourceRef:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: win-rootdisk-mgd-grp-copy
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  resources:
+    requests:
+      storage: 45Gi
+  storageClassName: powerstore-sc-group
 ---
-apiVersion: cdi.kubevirt.io/v1beta1
-kind: DataVolume
+apiVersion: v1
+kind: PersistentVolumeClaim
 metadata:
   name: hammerdb-win-datadisk-mgd-grp-live
   namespace: gitops-vms-win
@@ -84,14 +84,14 @@ metadata:
     appname: hammerdb-win-mgd-grp
     ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
-  source:
-    pvc:
-      namespace: gitops-vms-win
-      name: hammerdb-win-datadisk-mgd-grp
-  storage:
-    accessModes:
-      - ReadWriteOnce
-    resources:
-      requests:
-        storage: 10Gi
-    storageClassName: powerstore-sc-group
+  dataSourceRef:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: win-datadisk-mgd-grp-copy
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: powerstore-sc-group

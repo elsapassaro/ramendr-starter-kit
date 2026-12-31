@@ -8,7 +8,7 @@ metadata:
     app: hammerdb
     drprotection: "true"
 spec:
-  runStrategy: Halted
+  runStrategy: Always
   template:
     metadata:
       labels:
@@ -42,10 +42,10 @@ spec:
       volumes:
         - name: rootdisk
           persistentVolumeClaim:
-            claimName: hammerdb-rhel9-rootdisk-mgd-grp
+            claimName: hammerdb-rhel9-rootdisk-mgd-grp-live
         - name: datadisk
           persistentVolumeClaim:
-            claimName: hammerdb-rhel9-datadisk-mgd-grp
+            claimName: hammerdb-rhel9-datadisk-mgd-grp-live
         - name: cloudinit
           cloudInitNoCloud:
             secretRef:
