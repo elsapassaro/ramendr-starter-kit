@@ -12,7 +12,7 @@ metadata:
   labels:
     app: hammerdb-win
 spec:
-  runStrategy: Always
+  runStrategy: Halted
   template:
     metadata:
       labels:
