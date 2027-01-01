@@ -1,14 +1,18 @@
-# Group-replication disks for the managed Windows workload. The -live disks
-# carry the live array identity (PSec9a1fa383be is the peer; local array here
-# is VSA-A PS3415793029da) and were cloned from the previous generation of the
-# disks. CDI propagates DataVolume labels to the PVC it creates, so the
+# Group-replication disks for the managed Windows workload. Defining them in
+# the application lets Argo CD prune them on the source during a failover, so
+# the source VRG can become Secondary and the DRPC completes. On the target,
+# Ramen restores the PVCs and CDI adopts them (DataVolumeClaimAdoption), so the
+# golden-image clone source is not used there.
+#
+# The sources below are what a new deployment uses. A DataVolume source cannot
+# change after the disk is created, so a live disk can show a different one and
+# the ApplicationSet ignores that field. Never point a source at a claim left
+# over from a disk migration, because a new deployment waits for it forever.
+#
+# CDI propagates DataVolume labels to the PVC it creates, so the
 # consistency-group label is repeated here.
 ---
-# Temporary migration clones (stale array identity -> live identity).
-# Cloned from the previous generation of the disks after the arrays were
-# redeployed; carries the live array storageId. Same labels and quota as
-# the originals. Remove the old hammerdb-win-*-mgd-grp DVs once the VM
-# runs on these.
+# The golden PVC must exist on the cluster that gets the new deployment.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
@@ -21,8 +25,8 @@ metadata:
 spec:
   source:
     pvc:
-      namespace: gitops-vms-win
-      name: hammerdb-win-rootdisk-mgd-grp
+      namespace: windows-golden-images
+      name: windows-server-2022-standard
   storage:
     accessModes:
       - ReadWriteOnce
@@ -42,9 +46,7 @@ metadata:
     ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
-    pvc:
-      namespace: gitops-vms-win
-      name: hammerdb-win-datadisk-mgd-grp
+    blank: {}
   storage:
     accessModes:
       - ReadWriteOnce

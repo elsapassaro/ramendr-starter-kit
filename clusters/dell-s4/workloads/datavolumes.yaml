@@ -1,14 +1,20 @@
-# Group-replication disks for the managed workload. The -live disks carry the
-# live array identity (PS3415793029da) restored from VolumeSnapshots taken
-# before the stale-identity array redeploy was cleaned up. CDI propagates
-# DataVolume metadata labels to the PVC it creates, so the consistency-group
-# label is repeated here.
+# Group-replication disks for the managed RHEL workload. Defining them in the
+# application lets Argo CD prune them on the source during a failover, so the
+# source VRG can become Secondary and the DRPC completes. On the target, Ramen
+# restores the PVCs and CDI adopts them (DataVolumeClaimAdoption), so the clone
+# source is not used there.
+#
+# The sources below are what a new deployment uses. A DataVolume source cannot
+# change after the disk is created, so a live disk can show a different one and
+# the ApplicationSet ignores that field. Never point a source at a claim left
+# over from a disk migration, because a new deployment waits for it forever.
+#
+# The consistency-group label is what makes these two disks one replication
+# group. Its value must equal the groupreplicationid label of the
+# VolumeGroupReplicationClass the workload uses (powerstore-vgrc-15m). CDI
+# propagates DataVolume metadata labels to the PVC it creates, so the label
+# must be here rather than only on the claims.
 ---
-# Root disk: cloned in place from the previous generation's plain PVC after
-# that claim proved unusable for the managed failover restore (its
-# VolumeSnapshot data source no longer existed). This DataVolume carries the
-# selector and consistency-group labels the DRPC matches and is the manifest
-# the VM and the failover restore use; the plain PVC manifest is gone.
 apiVersion: cdi.kubevirt.io/v1beta1
 kind: DataVolume
 metadata:
@@ -19,10 +25,10 @@ metadata:
     appname: hammerdb-rhel9-mgd-grp
     ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
-  source:
-    pvc:
-      namespace: gitops-vms
-      name: hammerdb-rhel9-rootdisk-mgd-grp-live
+  sourceRef:
+    kind: DataSource
+    name: rhel9
+    namespace: openshift-virtualization-os-images
   storage:
     accessModes:
       - ReadWriteOnce
@@ -43,9 +49,7 @@ metadata:
     ramendr.openshift.io/consistency-group: "4251c970ec7af885d6ec79c1d2c40661"
 spec:
   source:
-    pvc:
-      namespace: gitops-vms
-      name: hammerdb-rhel9-datadisk-mgd-grp
+    blank: {}
   storage:
     accessModes:
       - ReadWriteOnce

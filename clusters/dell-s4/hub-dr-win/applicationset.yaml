@@ -45,6 +45,14 @@ spec:
       destination:
         server: "{{server}}"
         namespace: gitops-vms-win
+      ignoreDifferences:
+        # A DataVolume source is fixed when the disk is created. A live disk
+        # keeps its own source, and a new deployment uses the one in Git.
+        - group: cdi.kubevirt.io
+          kind: DataVolume
+          jsonPointers:
+            - /spec/source
+            - /spec/sourceRef
       syncPolicy:
         automated:
           prune: true
@@ -52,3 +60,4 @@ spec:
         syncOptions:
           - CreateNamespace=true
           - PruneLast=true
+          - RespectIgnoreDifferences=true

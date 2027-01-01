@@ -88,6 +88,14 @@ DRPC stuck in `Cleaning Up`.
   whose clusterDecisionResource generator references the Placement and writes
   it on the DRPC. An explicit annotation is kept rather than re-derived, so
   if you set one it must equal the ApplicationSet destination namespace.
+- A DataVolume source cannot change after the disk is created. Every
+  ApplicationSet here ignores `/spec/source` and `/spec/sourceRef` on
+  DataVolumes and sets `RespectIgnoreDifferences=true`, so a live disk that
+  was made from something else stays `Synced` while a new deployment uses the
+  source in Git. Keep each source on something that exists on a fresh cluster:
+  the `rhel9` DataSource, the Windows golden PVC or a blank disk. Never use a
+  claim left over from a disk migration, because a new deployment waits for it
+  forever.
 - When adding or correcting any shared fixture requirement, apply the change
   to every managed fixture in this directory in the same change, not only
   the fixture under discussion.
